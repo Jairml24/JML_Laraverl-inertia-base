@@ -15,7 +15,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        User::updateOrCreate(
+        $this->call(RolesPermisosSeeder::class);
+
+        // La contraseña solo se asigna al crearlo: volver a sembrar no la restablece
+        $admin = User::firstOrCreate(
             ['dni' => 'ADMIN'],
             [
                 'name' => 'Administrador',
@@ -23,5 +26,8 @@ class DatabaseSeeder extends Seeder
                 'activo' => true,
             ]
         );
+
+        $admin->update(['activo' => true]);
+        $admin->assignRole('Administrador');
     }
 }

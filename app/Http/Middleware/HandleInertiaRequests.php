@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Illuminate\Http\Request;
 use Inertia\Middleware;
+use Spatie\Permission\Models\Permission;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -29,15 +30,37 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'roles' => fn () => $user ? $user->getRoleNames()->values() : [],
+                'permisos' => fn () => $this->permisos($user),
             ],
             'flash' => [
                 'success' => fn() => $request->session()->get('success'),
                 'error' => fn() => $request->session()->get('error'),
             ],
         ];
+    }
+
+    /**
+     * Lista de permisos del usuario (el Administrador los tiene todos).
+     *
+     * @return array<int, string>
+     */
+    private function permisos($user): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        if ($user->hasRole('Administrador')) {
+            return Permission::pluck('name')->values()->all();
+        }
+
+        return $user->getAllPermissions()->pluck('name')->values()->all();
     }
 }

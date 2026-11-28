@@ -1,8 +1,9 @@
 <script setup>
-    import { reactive } from "vue";
+    import { reactive, computed } from "vue";
     import { Link } from "@inertiajs/vue3";
     import { ChevronDown, X } from "lucide-vue-next";
     import { navigation } from "@/Config/navigation";
+    import { usePermisos } from "@/composables/usePermisos";
 
     defineProps({
         open: { type: Boolean, default: true },
@@ -10,7 +11,18 @@
     defineEmits(["close"]);
 
     const appName = import.meta.env.VITE_APP_NAME || 'Sistema'
-    const links = navigation;
+    const { can } = usePermisos();
+
+    // Solo se muestra lo que el usuario tiene permitido
+    const links = computed(() =>
+        navigation
+            .map((link) =>
+                link.children
+                    ? { ...link, children: link.children.filter((c) => can(c.permiso)) }
+                    : link
+            )
+            .filter((link) => (link.children ? link.children.length > 0 : can(link.permiso)))
+    );
 
     // true/false por cada grupo (usamos el label como key)
     const openGroups = reactive({});
@@ -22,7 +34,7 @@
     }
 
     // Auto-expandir el grupo si estamos parados en una de sus rutas hijas
-    links.forEach((link) => {
+    navigation.forEach((link) => {
         if (link.children) {
             openGroups[link.label] = groupHasActiveChild(link);
         }
@@ -67,7 +79,7 @@
                     class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
                     :class="
                         route().current(link.route)
-                            ? 'bg-indigo-600 text-white'
+                            ? 'bg-primary-600 text-white'
                             : 'text-gray-300 hover:bg-gray-800 hover:text-white'
                     "
                 >
@@ -116,7 +128,7 @@
                                 class="block rounded-lg px-3 py-1.5 text-sm transition-colors"
                                 :class="
                                     route().current(child.route)
-                                        ? 'bg-indigo-600 text-white'
+                                        ? 'bg-primary-600 text-white'
                                         : 'text-gray-400 hover:bg-gray-800 hover:text-white'
                                 "
                             >
