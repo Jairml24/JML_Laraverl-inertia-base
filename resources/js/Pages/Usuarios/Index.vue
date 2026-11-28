@@ -9,6 +9,7 @@
     import VModal from "@/Components/VModal.vue";
     import VTable from "@/Components/VTable.vue";
     import VSelect from "@/Components/VSelect.vue";
+    import VConfirm from "@/Components/VConfirm.vue";
     import { usePermisos } from "@/composables/usePermisos";
 
     const props = defineProps({
@@ -237,45 +238,36 @@
             </template>
         </VModal>
 
-        <!-- Confirmar activar / desactivar -->
-        <VModal v-model="mostrarConfirmar" size="sm" :title="objetivo?.activo ? 'Desactivar usuario' : 'Activar usuario'">
-            <p class="text-sm text-slate-600">
-                <template v-if="objetivo?.activo">
-                    <span class="font-semibold text-slate-900">{{ objetivo?.name }}</span> ya no podrá iniciar sesión.
-                    Podrás activarlo de nuevo cuando quieras.
-                </template>
-                <template v-else>
-                    <span class="font-semibold text-slate-900">{{ objetivo?.name }}</span> podrá volver a iniciar sesión.
-                </template>
-            </p>
-
-            <template #footer>
-                <VButton variant="secondary" @click="mostrarConfirmar = false">Cancelar</VButton>
-                <VButton
-                    :variant="objetivo?.activo ? 'danger' : 'success'"
-                    :disabled="cambioEstado.processing"
-                    @click="confirmarEstado"
-                >
-                    {{ objetivo?.activo ? "Desactivar" : "Activar" }}
-                </VButton>
+                <!-- Confirmar activar / desactivar -->
+        <VConfirm
+            v-model="mostrarConfirmar"
+            :title="objetivo?.activo ? 'Desactivar usuario' : 'Activar usuario'"
+            :confirm-text="objetivo?.activo ? 'Desactivar' : 'Activar'"
+            :variant="objetivo?.activo ? 'danger' : 'success'"
+            :loading="cambioEstado.processing"
+            @confirm="confirmarEstado"
+        >
+            <template v-if="objetivo?.activo">
+                <span class="font-semibold text-slate-900">{{ objetivo?.name }}</span> ya no podrá iniciar sesión.
+                Podrás activarlo de nuevo cuando quieras.
             </template>
-        </VModal>
+            <template v-else>
+                <span class="font-semibold text-slate-900">{{ objetivo?.name }}</span> podrá volver a iniciar sesión.
+            </template>
+        </VConfirm>
 
         <!-- Confirmar eliminar -->
-        <VModal v-model="mostrarEliminar" size="sm" title="Eliminar usuario">
-            <p class="text-sm text-slate-600">
-                Se eliminará a
-                <span class="font-semibold text-slate-900">{{ aEliminar?.name }}</span>.
-                Esta acción no se puede deshacer. Si el usuario ya tiene registros en el sistema,
-                no se podrá eliminar y conviene desactivarlo.
-            </p>
-
-            <template #footer>
-                <VButton variant="secondary" @click="mostrarEliminar = false">Cancelar</VButton>
-                <VButton variant="danger" :disabled="eliminacion.processing" @click="confirmarEliminar">
-                    Eliminar
-                </VButton>
-            </template>
-        </VModal>
+        <VConfirm
+            v-model="mostrarEliminar"
+            title="Eliminar usuario"
+            confirm-text="Eliminar"
+            :loading="eliminacion.processing"
+            @confirm="confirmarEliminar"
+        >
+            Se eliminará a
+            <span class="font-semibold text-slate-900">{{ aEliminar?.name }}</span>.
+            Esta acción no se puede deshacer. Si el usuario ya tiene registros en el sistema,
+            no se podrá eliminar y conviene desactivarlo.
+        </VConfirm>
     </AppLayout>
 </template>

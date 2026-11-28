@@ -8,7 +8,9 @@
     import VForm from "@/Components/VForm.vue";
     import VModal from "@/Components/VModal.vue";
     import VTable from "@/Components/VTable.vue";
+    import VConfirm from "@/Components/VConfirm.vue";   
     import { usePermisos } from "@/composables/usePermisos";
+    
 
     const props = defineProps({
         roles: { type: Array, required: true },
@@ -209,19 +211,16 @@
         </VModal>
 
         <!-- Confirmar eliminar -->
-        <VModal v-model="mostrarEliminar" size="sm" title="Eliminar rol">
-            <p class="text-sm text-slate-600">
-                Se eliminará el rol
-                <span class="font-semibold text-slate-900">{{ objetivo?.name }}</span>.
-                Esta acción no se puede deshacer. Solo se puede eliminar si no tiene usuarios asignados.
-            </p>
-
-            <template #footer>
-                <VButton variant="secondary" @click="mostrarEliminar = false">Cancelar</VButton>
-                <VButton variant="danger" :disabled="eliminacion.processing" @click="confirmarEliminar">
-                    Eliminar
-                </VButton>
-            </template>
-        </VModal>
+        <VConfirm
+            v-model="mostrarEliminar"
+            title="Eliminar rol"
+            confirm-text="Eliminar"
+            :loading="eliminacion.processing"
+            @confirm="confirmarEliminar"
+        >
+            Se eliminará el rol
+            <span class="font-semibold text-slate-900">{{ objetivo?.name }}</span>.
+            Esta acción no se puede deshacer. Solo se puede eliminar si no tiene usuarios asignados.
+        </VConfirm>
     </AppLayout>
 </template>
